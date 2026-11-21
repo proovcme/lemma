@@ -20,6 +20,9 @@
         <form method="post" action="<?= url('/demo-login') ?>">
             <?= csrf_field() ?>
             <input type="hidden" name="persona" value="<?= e($key) ?>">
+            <?php if (!empty($next)): ?>
+                <input type="hidden" name="next" value="<?= e($next) ?>">
+            <?php endif; ?>
             <button class="btn btn--red demo-access__btn" type="submit">
                 <span class="demo-access__role"><?= e($persona['label']) ?></span>
                 <span class="demo-access__desc"><?= e($persona['hint']) ?></span>

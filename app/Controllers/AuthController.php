@@ -69,7 +69,8 @@ final class AuthController extends BaseController
         }
         $this->db()->prepare('UPDATE users SET must_change_password = 0 WHERE id = ?')->execute([$id]);
 
-        redirect(role_home_path(require_auth()));
+        $next = $this->safeNext($_POST['next'] ?? '');
+        redirect($next !== '' ? $next : role_home_path(require_auth()));
     }
 
     public function login(): void
@@ -139,11 +140,11 @@ final class AuthController extends BaseController
 
     private function safeNext(mixed $value): string
     {
-        $next = trim((string) $value);
+        $next = is_string($value) ? trim($value) : '';
         if ($next === '' || !str_starts_with($next, '/') || str_starts_with($next, '//')) {
             return '';
         }
-        if (preg_match('/[\r\n]/', $next)) {
+        if (str_contains($next, '\\') || preg_match('/[\x00-\x1f\x7f]/', $next)) {
             return '';
         }
         $parts = parse_url($next);

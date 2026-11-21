@@ -93,6 +93,7 @@ final class WorkdayService
         $week = (new DateTimeImmutable($today))->modify('+7 days')->format('Y-m-d');
         $stmt = $this->pdo->prepare('
             SELECT DISTINCT t.id, t.title, t.status, t.task_type, t.priority, t.urgency,
+                   ' . TaskWorkflowService::boardStatusSql() . ' AS board_status,
                    t.date_start, t.date_end, t.planned_hours, t.actual_hours, t.progress,
                    t.assignee_id, t.author_id, t.reviewer_id, t.approval_stage, t.close_requested_at,
                    COALESCE(active_assignee_vacation.user_id, active_reviewer_vacation.user_id) AS substitute_for_user_id,

@@ -8,7 +8,7 @@ final class WorkdayFlowService
 {
     public static function describe(array $task, bool $personalAction): array
     {
-        $status = (string) ($task['status'] ?? '');
+        $status = (string) ($task['board_status'] ?? $task['status'] ?? '');
         $stage = (string) ($task['approval_stage'] ?? 'draft');
         $reviewer = trim((string) ($task['reviewer_name'] ?? '')) ?: 'проверяющий';
         $author = trim((string) ($task['author_name'] ?? '')) ?: 'автор задачи';

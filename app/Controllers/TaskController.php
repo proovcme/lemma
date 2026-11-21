@@ -2242,19 +2242,7 @@ final class TaskController extends BaseController
     {
         return '
             SELECT t.*,
-                   CASE
-                       WHEN t.status = \'overdue\' THEN COALESCE((
-                           SELECT overdue_log.old_val
-                           FROM task_logs overdue_log
-                           WHERE overdue_log.task_id = t.id
-                             AND overdue_log.field = \'status\'
-                             AND overdue_log.new_val = \'overdue\'
-                             AND overdue_log.old_val IN (\'new\', \'in_progress\', \'blocked\')
-                           ORDER BY overdue_log.id DESC
-                           LIMIT 1
-                       ), \'in_progress\')
-                       ELSE t.status
-                   END AS board_status,
+                   ' . TaskWorkflowService::boardStatusSql() . ' AS board_status,
                    p.code AS project_code,
                    p.title AS project_title,
                    p.kind AS project_kind,
@@ -3820,7 +3808,7 @@ final class TaskController extends BaseController
         if ($this->isArchivedTask($task)) {
             return false;
         }
-        if (!in_array((string) ($task['status'] ?? ''), ['new', TaskWorkflowService::STATUS_CORRECTION], true)) {
+        if (!in_array((string) ($task['board_status'] ?? $task['status'] ?? ''), ['new', TaskWorkflowService::STATUS_CORRECTION], true)) {
             return false;
         }
         if ((string) ($task['task_type'] ?? 'work') === TaskWorkflowService::TASK_TYPE_REVIEW) {

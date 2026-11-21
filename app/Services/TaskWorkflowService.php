@@ -12,6 +12,26 @@ final class TaskWorkflowService
     public const TASK_TYPE_DELEGATION = 'delegation';
     public const STATUS_CORRECTION = 'correction';
 
+    /** Resolve the workflow state of task alias t when its deadline has passed. */
+    public static function boardStatusSql(): string
+    {
+        return <<<'SQL'
+            CASE
+                WHEN t.status = 'overdue' THEN COALESCE((
+                    SELECT overdue_log.old_val
+                    FROM task_logs overdue_log
+                    WHERE overdue_log.task_id = t.id
+                      AND overdue_log.field = 'status'
+                      AND overdue_log.new_val = 'overdue'
+                      AND overdue_log.old_val IN ('new', 'in_progress', 'blocked')
+                    ORDER BY overdue_log.id DESC
+                    LIMIT 1
+                ), 'in_progress')
+                ELSE t.status
+            END
+            SQL;
+    }
+
     public static function markOverdue(): int
     {
         $pdo = Database::pdo();

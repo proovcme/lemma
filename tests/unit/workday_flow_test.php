@@ -24,6 +24,20 @@ test('мой день отделяет принятие от возврата, �
     foreach($m['awaiting'] as $r)assert_same(false,$r['flow']['can_time']);
     assert_same($before,$p->query('SELECT * FROM tasks ORDER BY id')->fetchAll());
 });
+test('просрочка сохраняет действие по исходному статусу задачи', function () {
+    [$pdo, $service, $users] = flow_fixture();
+    $pdo->exec("UPDATE tasks SET status = 'overdue' WHERE id IN (1, 5, 6)");
+    $pdo->exec("INSERT INTO task_logs (task_id, field, old_val, new_val) VALUES
+        (1, 'status', 'new', 'overdue'),
+        (5, 'status', 'in_progress', 'overdue'),
+        (6, 'status', 'blocked', 'overdue')");
+
+    $model = $service->model($users[1]);
+    assert_same([1], array_column($model['waiting'], 'id'));
+    assert_same('overdue', $model['waiting'][0]['status']);
+    assert_same([2, 5], array_column($model['inWork'], 'id'));
+    assert_same('Разобрать препятствие', $model['actions'][2]['flow']['step']);
+});
 test('проверяющий получает решение, директорское наблюдение не создаёт личных действий',function(){
     [$p,$s,$u]=flow_fixture();$m=$s->model($u[2]);assert_same([3,4],array_column($m['actions'],'id'));assert_same([], $m['awaiting']);assert_same([], $m['inWork']);
     foreach($m['actions'] as $r)assert_same(false,$r['flow']['can_accept']);
